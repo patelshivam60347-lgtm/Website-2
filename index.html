@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Olipop – Cinematic Parallax Soda</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #000;
+  --text: #fff;
+  --muted: #aaa;
+  --accent: #fff;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: Montserrat, sans-serif; overflow-x: hidden; }
+
+/* ===== Loader ===== */
+#loader {
+  position: fixed; inset: 0; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999;
+}
+.loader-title { font-size: 32px; font-weight: 900; letter-spacing: 2px; }
+.loader-bar { width: 280px; height: 6px; background: #222; margin-top: 20px; border-radius: 6px; overflow: hidden; }
+.loader-progress { height: 100%; width: 0%; background: #fff; transition: width 0.2s linear; }
+.loader-percent { margin-top: 10px; font-size: 14px; color: #aaa; }
+
+/* ===== Navbar ===== */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; z-index: 10; backdrop-filter: blur(6px);
+}
+nav .logo { font-weight: 900; letter-spacing: 1px; }
+nav .links a { margin-left: 18px; text-decoration: none; color: var(--text); font-size: 14px; opacity: 0.8; }
+nav .links a.active { opacity: 1; border-bottom: 2px solid var(--accent); padding-bottom: 2px; }
+
+/* ===== Hero ===== */
+.hero {
+  position: relative; width: 100vw; height: 100vh; overflow: hidden;
+}
+canvas#bgCanvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+}
+.hero-overlay {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 80px; pointer-events: none;
+}
+.hero-left {
+  max-width: 520px; pointer-events: auto;
+}
+.hero-left h1 { font-size: 72px; margin: 0; font-weight: 900; letter-spacing: 2px; }
+.hero-left h2 { margin: 6px 0 12px; font-weight: 300; letter-spacing: 3px; }
+.hero-left p { color: var(--muted); line-height: 1.6; }
+.hero-buttons { margin-top: 22px; display: flex; gap: 14px; }
+.hero-buttons button {
+  padding: 12px 28px; border-radius: 999px; font-size: 14px; letter-spacing: 1px; cursor: pointer; border: 1px solid var(--accent); background: transparent; color: var(--accent);
+}
+.hero-buttons button.primary { background: var(--accent); color: #000; }
+
+/* Right Variant Navigation */
+.hero-right {
+  display: flex; flex-direction: column; align-items: center; gap: 14px; pointer-events: auto;
+}
+.variant-index { font-size: 96px; font-weight: 900; opacity: 0.9; }
+.variant-nav { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.variant-btn { cursor: pointer; font-size: 12px; opacity: 0.7; }
+.variant-divider { width: 1px; height: 40px; background: var(--accent); opacity: 0.4; }
+
+/* Social icons */
+.hero-social {
+  position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); display: flex; gap: 18px; opacity: 0.6;
+}
+.hero-social a { color: var(--text); text-decoration: none; font-size: 14px; }
+
+/* ===== Sections ===== */
+section { padding: 120px 12vw; }
+section h3 { font-size: 42px; margin-bottom: 20px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+.card { background: #111; border-radius: 16px; padding: 22px; border: 1px solid #222; }
+
+/* FAQ */
+.faq-item { border-bottom: 1px solid #222; padding: 14px 0; cursor: pointer; }
+.faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; color: #aaa; }
+.faq-item.active .faq-answer { max-height: 200px; }
+
+/* Footer */
+footer { background: #000; padding: 60px 12vw; border-top: 1px solid #222; }
+footer .footer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; }
+footer a { color: #aaa; text-decoration: none; font-size: 14px; display: block; margin: 6px 0; }
+
+.fade { transition: opacity 0.4s ease, transform 0.4s ease; }
+.fade-out { opacity: 0; transform: translateY(10px); }
+.fade-in { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-title">OLIPOP</div>
+  <div class="loader-bar"><div class="loader-progress" id="loaderBar"></div></div>
+  <div class="loader-percent" id="loaderPercent">Loading 0%</div>
+</div>
+
+<nav>
+  <div class="logo">OLIPOP</div>
+  <div class="links">
+    <a href="#product">Product</a>
+    <a href="#ingredients">Ingredients</a>
+    <a href="#nutrition">Nutrition</a>
+    <a href="#reviews">Reviews</a>
+    <a href="#faq">FAQ</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <canvas id="bgCanvas"></canvas>
+
+  <div class="hero-overlay">
+    <div class="hero-left fade" id="heroText">
+      <h1 id="drinkName">CHERRY</h1>
+      <h2 id="drinkSubtitle">SODA</h2>
+      <p id="drinkDesc"></p>
+      <div class="hero-buttons">
+        <button>ADD TO</button>
+        <button class="primary">CART</button>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="variant-index" id="variantIndex">01</div>
+      <div class="variant-nav">
+        <div class="variant-btn" id="prevBtn">▲ PREV</div>
+        <div class="variant-divider"></div>
+        <div class="variant-btn" id="nextBtn">NEXT ▼</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-social">
+    <a href="#">X</a>
+    <a href="#">IG</a>
+    <a href="#">FB</a>
+  </div>
+</div>
+
+<section id="product">
+  <h3>About the Drink</h3>
+  <p>Olipop is a modern functional soda brand inspired by classic flavors but made with better ingredients.</p>
+</section>
+
+<section id="ingredients">
+  <h3>Ingredients & Benefits</h3>
+  <div class="cards">
+    <div class="card">Natural botanicals & fruit extracts</div>
+    <div class="card">Low sugar, high taste</div>
+    <div class="card">Functional ingredients</div>
+  </div>
+</section>
+
+<section id="nutrition">
+  <h3>Nutrition Facts</h3>
+  <div class="card">
+    Calories: 45<br/>Sugar: 5g<br/>Fiber: 9g
+  </div>
+</section>
+
+<section id="reviews">
+  <h3>Reviews</h3>
+  <div class="cards">
+    <div class="card">★★★★★ Amazing taste!</div>
+    <div class="card">★★★★★ Healthy and delicious.</div>
+  </div>
+</section>
+
+<section id="faq">
+  <h3>FAQ</h3>
+  <div class="faq-item">
+    <div class="faq-question">Is Olipop healthy?</div>
+    <div class="faq-answer">Yes, it contains functional ingredients and less sugar.</div>
+  </div>
+  <div class="faq-item">
+    <div class="faq-question">Is it vegan?</div>
+    <div class="faq-answer">Yes, all flavors are vegan-friendly.</div>
+  </div>
+</section>
+
+<section id="contact">
+  <h3>Join the Olipop Movement</h3>
+  <p>Discover a new way to enjoy soda.</p>
+</section>
+
+<footer>
+  <div class="footer-grid">
+    <div>
+      <strong>OLIPOP</strong>
+      <p>Modern functional soda.</p>
+    </div>
+    <div>
+      <a href="#">About</a>
+      <a href="#">Contact</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms</a>
+    </div>
+  </div>
+  <p style="margin-top:20px;color:#555;">© 2026 Olipop</p>
+</footer>
+
+<script>
+const variants = [
+  {
+    name: "CHERRY",
+    subtitle: "SODA",
+    desc: "A modern take on a classic soda with a perfect blend of sweet and tart, full of nostalgic flavor.",
+    color: "#ffffff",
+    path: "https://omqaodalyvzbrvckcumi.supabase.co/storage/v1/object/public/assets/soda/frame_",
+    frames: 240
+  },
+  {
+    name: "GRAPE",
+    subtitle: "SODA",
+    desc: "A modern functional soda brand inspired by classic flavors but made with better ingredients.",
+    color: "#ffffff",
+    path: "https://omqaodalyvzbrvckcumi.supabase.co/storage/v1/object/public/assets/soda2/frame_",
+    frames: 240
+  },
+  {
+    name: "LEMON",
+    subtitle: "GINGER SODA",
+    desc: "Bright and refreshing citrus soda with natural lemon spark and crisp bubbles.",
+    color: "#ffffff",
+    path: "https://omqaodalyvzbrvckcumi.supabase.co/storage/v1/object/public/assets/soda3/frame_",
+    frames: 240
+  }
+];
+
+let currentVariant = 0;
+let images = [];
+let loaded = 0;
+const canvas = document.getElementById("bgCanvas");
+const ctx = canvas.getContext("2d");
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+function frameUrl(base, i) {
+  return base + String(i).padStart(4, "0") + ".webp";
+}
+
+async function preloadVariant(index, showLoader = true) {
+  images = [];
+  loaded = 0;
+  const v = variants[index];
+  const total = v.frames;
+
+  if (showLoader) document.getElementById("loader").style.display = "flex";
+
+  for (let i = 1; i <= total; i++) {
+    const img = new Image();
+    img.src = frameUrl(v.path, i);
+    img.onload = () => {
+      loaded++;
+      const percent = Math.floor((loaded / total) * 100);
+      document.getElementById("loaderBar").style.width = percent + "%";
+      document.getElementById("loaderPercent").innerText = `Loading ${percent}%`;
+      if (loaded === total) {
+        document.getElementById("loader").style.display = "none";
+        renderFrame(0);
+      }
+    };
+    images.push(img);
+  }
+}
+
+function renderFrame(index) {
+  const img = images[index];
+  if (!img) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  const ratio = Math.max(canvas.width / img.width, canvas.height / img.height);
+  const w = img.width * ratio;
+  const h = img.height * ratio;
+  const x = (canvas.width - w) / 2;
+  const y = (canvas.height - h) / 2;
+  ctx.drawImage(img, x, y, w, h);
+}
+
+let scrollMax = 2000;
+window.addEventListener("scroll", () => {
+  const scrollY = window.scrollY;
+  const v = variants[currentVariant];
+  const frameIndex = Math.min(v.frames - 1, Math.floor((scrollY / scrollMax) * v.frames));
+  renderFrame(frameIndex);
+});
+
+function updateText() {
+  const v = variants[currentVariant];
+  const textBlock = document.getElementById("heroText");
+  textBlock.classList.add("fade-out");
+  setTimeout(() => {
+    document.getElementById("drinkName").innerText = v.name;
+    document.getElementById("drinkSubtitle").innerText = v.subtitle;
+    document.getElementById("drinkDesc").innerText = v.desc;
+    document.getElementById("variantIndex").innerText = String(currentVariant + 1).padStart(2, "0");
+    document.documentElement.style.setProperty("--accent", v.color);
+    textBlock.classList.remove("fade-out");
+    textBlock.classList.add("fade-in");
+  }, 400);
+}
+
+async function switchVariant(dir) {
+  currentVariant = (currentVariant + dir + variants.length) % variants.length;
+  updateText();
+  await preloadVariant(currentVariant, true);
+}
+
+// Buttons
+document.getElementById("prevBtn").onclick = () => switchVariant(-1);
+document.getElementById("nextBtn").onclick = () => switchVariant(1);
+
+// FAQ toggle
+document.querySelectorAll('.faq-item').forEach(item => {
+  item.addEventListener('click', () => item.classList.toggle('active'));
+});
+
+// Active nav link on scroll
+const sections = document.querySelectorAll('section');
+const navLinks = document.querySelectorAll('nav .links a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(sec => {
+    const top = sec.offsetTop - 100;
+    if (scrollY >= top) current = sec.getAttribute('id');
+  });
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+});
+
+// Init
+updateText();
+preloadVariant(0, true);
+</script>
+</body>
+</html>
